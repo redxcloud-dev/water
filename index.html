@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="description" content="HydroCamel — the hydration tracker r/HydroHomies deserves. Weather-aware, multi-beverage, zero ads."/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#F2F2F7"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://api.open-meteo.com; img-src 'self' data: blob:;">
+<title>HydroCamel</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" href="icon-512.png" sizes="512x512"/>
+<link rel="apple-touch-icon" href="icon-512.png"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<main>
+<!-- ===== TODAY TAB ===== -->
+<div class="tab-view active" data-tab="today">
+
+  <div class="header">
+    <h1>🐫 HydroCamel</h1>
+    <div class="date" id="dateDisp"></div>
+  </div>
+
+  <!-- Weather -->
+  <div class="card" id="weatherCard" style="display:none"></div>
+
+  <!-- Progress Ring -->
+  <div class="progress-wrap">
+    <div class="progress-ring-wrap">
+      <svg class="progress-ring" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#007AFF"/>
+            <stop offset="100%" stop-color="#5AC8FA"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="100" cy="100" r="80"/>
+        <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="80"/>
+      </svg>
+      <div class="progress-center">
+        <img id="mascot" class="mascot" src="camel-normal.png" alt="HydroCamel"/>
+      </div>
+    </div>
+    <div class="amount" id="total">0 ml</div>
+    <div class="goal-text">of <span id="goalVal">2500</span> ml</div>
+    <div class="goal-extra" id="goalExtra" style="display:none; font-size:11px; color:var(--accent); font-weight:600; margin-top:2px;"></div>
+    <div class="message" id="msg">Start hydrating! 💧</div>
+    <div class="streak">🔥 <span id="streakNum">0</span> day streak</div>
+  </div>
+
+  <!-- Beverage Picker + Quick Add -->
+  <div class="card quick-add-card">
+    <h2>Quick Add</h2>
+    <div class="bev-row">
+      <button class="bev-pill active" data-bev="water">💧 Water</button>
+      <button class="bev-pill" data-bev="tea">🍵 Tea</button>
+      <button class="bev-pill" data-bev="coffee">☕ Coffee</button>
+      <button class="bev-pill" data-bev="juice">🧃 Juice</button>
+    </div>
+    <div class="quick-btns">
+      <button class="q-btn" data-ml="150" aria-label="Add 150 ml">
+        <span class="q-icon">🥛</span>
+        <span class="q-ml">150</span>
+        <span class="q-type">ml</span>
+      </button>
+      <button class="q-btn" data-ml="250" aria-label="Add 250 ml">
+        <span class="q-icon">🥤</span>
+        <span class="q-ml">250</span>
+        <span class="q-type">ml</span>
+      </button>
+      <button class="q-btn" data-ml="500" aria-label="Add 500 ml">
+        <span class="q-icon">🍶</span>
+        <span class="q-ml">500</span>
+        <span class="q-type">ml</span>
+      </button>
+      <button class="q-btn" data-ml="750" aria-label="Add 750 ml">
+        <span class="q-icon">🫗</span>
+        <span class="q-ml">750</span>
+        <span class="q-type">ml</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Exercise -->
+  <div class="card exercise-card">
+    <h2>Log Activity</h2>
+    <div class="ex-btns">
+      <button class="ex-btn"><span class="ex-icon">🚶</span>Walk<span class="ex-add">+250ml</span></button>
+      <button class="ex-btn"><span class="ex-icon">🏃</span>Run<span class="ex-add">+500ml</span></button>
+      <button class="ex-btn"><span class="ex-icon">🏋️</span>Gym<span class="ex-add">+500ml</span></button>
+      <button class="ex-btn"><span class="ex-icon">🧘</span>Yoga<span class="ex-add">+200ml</span></button>
+    </div>
+  </div>
+
+  <!-- Week -->
+  <div class="card week-card">
+    <h2>This Week</h2>
+    <div class="week-row" id="weekDots"></div>
+  </div>
+</div>
+
+<!-- ===== LOG TAB ===== -->
+<div class="tab-view" data-tab="log">
+  <div class="header">
+    <h1>📋 Today's Log</h1>
+    <div class="date" id="dateDisp2"></div>
+  </div>
+  <div class="card log-card">
+    <h2>Entries</h2>
+    <div class="log-list" id="logList"></div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS TAB ===== -->
+<div class="tab-view" data-tab="settings">
+  <div class="header">
+    <h1>⚙️ Settings</h1>
+  </div>
+  <div class="card">
+    <div class="setting-row">
+      <span class="setting-label">Daily Goal</span>
+      <div class="setting-value">
+        <input type="number" id="goalInput" min="500" max="10000" step="100"/> ml
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Reminders</span>
+      <div class="setting-value">
+        <button class="setting-btn" id="reminderBtn" style="width:auto;margin:0;padding:8px 16px;font-size:13px;">Enable</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="font-size: 16px; margin-bottom: 12px; color: var(--text);">Health & Wellness Goals</h2>
+    <div class="setting-row">
+      <label class="setting-label" for="cond-kidneyStones">Kidney Stones <span style="font-size:12px;color:var(--text2)">(+1000ml)</span></label>
+      <div class="setting-value"><input type="checkbox" class="toggle-checkbox" id="cond-kidneyStones" /></div>
+    </div>
+    <div class="setting-row">
+      <label class="setting-label" for="cond-uti">UTI <span style="font-size:12px;color:var(--text2)">(+1000ml)</span></label>
+      <div class="setting-value"><input type="checkbox" class="toggle-checkbox" id="cond-uti" /></div>
+    </div>
+    <div class="setting-row">
+      <label class="setting-label" for="cond-gout">Gout / Uric Acid <span style="font-size:12px;color:var(--text2)">(+1000ml)</span></label>
+      <div class="setting-value"><input type="checkbox" class="toggle-checkbox" id="cond-gout" /></div>
+    </div>
+    <div class="setting-row">
+      <label class="setting-label" for="cond-skin">Skin Glow / Dry Skin <span style="font-size:12px;color:var(--text2)">(+500ml)</span></label>
+      <div class="setting-value"><input type="checkbox" class="toggle-checkbox" id="cond-skin" /></div>
+    </div>
+    <div class="setting-row">
+      <label class="setting-label" for="cond-headaches">Frequent Headaches <span style="font-size:12px;color:var(--text2)">(+500ml)</span></label>
+      <div class="setting-value"><input type="checkbox" class="toggle-checkbox" id="cond-headaches" /></div>
+    </div>
+    <div class="setting-row">
+      <label class="setting-label" for="cond-digestion">Digestion / Constipation <span style="font-size:12px;color:var(--text2)">(+500ml)</span></label>
+      <div class="setting-value"><input type="checkbox" class="toggle-checkbox" id="cond-digestion" /></div>
+    </div>
+    <div class="setting-row">
+      <label class="setting-label" for="cond-sick">Cold / Flu <span style="font-size:12px;color:var(--text2)">(+750ml)</span></label>
+      <div class="setting-value"><input type="checkbox" class="toggle-checkbox" id="cond-sick" /></div>
+    </div>
+    <div class="setting-row">
+      <label class="setting-label" for="cond-cramps">Muscle Cramps <span style="font-size:12px;color:var(--text2)">(+500ml)</span></label>
+      <div class="setting-value"><input type="checkbox" class="toggle-checkbox" id="cond-cramps" /></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="setting-row">
+      <span class="setting-label" style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">🍎</span> Apple Health</span>
+      <div class="setting-value">
+        <button class="setting-btn" id="appleHealthBtn" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:var(--bg);color:var(--text);border:1px solid var(--sep);">Connect</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label" style="display:flex;align-items:center;gap:8px;"><span style="font-size:20px;">🏃</span> Google Fit</span>
+      <div class="setting-value">
+        <button class="setting-btn" id="googleFitBtn" style="width:auto;margin:0;padding:6px 12px;font-size:12px;background:var(--bg);color:var(--text);border:1px solid var(--sep);">Connect</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="padding:16px;">
+    <button class="setting-btn" id="resetBtn">Reset Today's Progress</button>
+    <button class="setting-btn danger" id="clearBtn">Clear All Data</button>
+  </div>
+  <div class="card" style="padding:16px; text-align:center;">
+    <p style="font-size:12px; color:var(--text2);">
+      🐫 HydroCamel v2.0<br/>
+      Made for r/HydroHomies<br/>
+      Weather data by Open-Meteo · No ads · No tracking<br/>
+      Apple Health / Google Fit integration via Capacitor Plugin
+    </p>
+  </div>
+</div>
+</main>
+
+<!-- ===== TAB BAR ===== -->
+<nav class="tab-bar">
+  <button class="tab active" data-tab="today" aria-label="Today Tab">
+    <span class="tab-icon">💧</span>Today
+  </button>
+  <button class="tab" data-tab="log" aria-label="Log Tab">
+    <span class="tab-icon">📋</span>Log
+  </button>
+  <button class="tab" data-tab="settings" aria-label="Settings Tab">
+    <span class="tab-icon">⚙️</span>Settings
+  </button>
+</nav>
+
+<script src="HealthPlugin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

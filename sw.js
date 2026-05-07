@@ -1,0 +1,39 @@
+const CACHE_NAME = "hydrocamel-v8";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./style.css",
+  "./HealthPlugin.js",
+  "./app.js",
+  "./manifest.json",
+  "./icon-512.png",
+  "./camel-normal.png",
+  "./camel-drinking.png",
+  "./camel-celebrate.png"
+];
+
+self.addEventListener("install", event => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+  );
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", event => {
+  event.respondWith(
+    caches.match(event.request).then(response =>
+      response || fetch(event.request)
+    )
+  );
+});
